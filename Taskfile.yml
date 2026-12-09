@@ -5,6 +5,16 @@ tasks:
     desc: Build the CLI for the current platform
     cmds:
       - go build ./cmd/fleet
+  desktop:dev:
+    desc: Run the Fleet desktop app in development mode
+    dir: desktop
+    cmds:
+      - wails3 dev
+  desktop:build:
+    desc: Build the Fleet desktop app for the current platform
+    dir: desktop
+    cmds:
+      - wails3 build
   run:
     desc: Run the CLI (task run -- status)
     cmds:

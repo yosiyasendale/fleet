@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<MsixPackagingToolTemplate
+    xmlns="http://schemas.microsoft.com/msix/packaging/msixpackagingtool/template/2022">
+    <Settings
+        AllowTelemetry="false"
+        ApplyACLsToPackageFiles="true"
+        GenerateCommandLineFile="true"
+        AllowPromptForPassword="false">
+    </Settings>
+    <Installer
+        Path="fleet-desktop.exe"
+        Arguments=""
+        InstallLocation="C:\Program Files\Fleet\Fleet">
+    </Installer>
+    <PackageInformation
+        PackageName="Fleet"
+        PackageDisplayName="Fleet"
+        PublisherName="CN=Fleet"
+        PublisherDisplayName="Fleet"
+        Version="0.1.0.0"
+        PackageDescription="Cross-platform server management dashboard">
+        <Capabilities>
+            <Capability Name="runFullTrust" />
+            
+        </Capabilities>
+        <Applications>
+            <Application
+                Id="com.yosiyasendale.fleet"
+                Description="Cross-platform server management dashboard"
+                DisplayName="Fleet"
+                ExecutableName="fleet-desktop.exe"
+                EntryPoint="Windows.FullTrustApplication">
+                
+            </Application>
+        </Applications>
+        <Resources>
+            <Resource Language="en-us" />
+        </Resources>
+        <Dependencies>
+            <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.19041.0" />
+        </Dependencies>
+        <Properties>
+            <Framework>false</Framework>
+            <DisplayName>Fleet</DisplayName>
+            <PublisherDisplayName>Fleet</PublisherDisplayName>
+            <Description>Cross-platform server management dashboard</Description>
+            <Logo>Assets\AppIcon.png</Logo>
+        </Properties>
+    </PackageInformation>
+    <SaveLocation PackagePath="fleet-desktop.msix" />
+    <PackageIntegrity>
+        <CertificatePath></CertificatePath>
+    </PackageIntegrity>
+</MsixPackagingToolTemplate>

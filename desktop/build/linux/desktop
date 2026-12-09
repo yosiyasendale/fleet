@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Fleet
+Comment=Cross-platform server management dashboard
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/fleet-desktop.exe %u
+Terminal=false
+Type=Application
+Icon=fleet-desktop.exe
+Categories=Utility;
+StartupWMClass=fleet-desktop.exe
+
+ 

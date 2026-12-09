@@ -1,6 +1,10 @@
 /bin/
 /dist/
 /fleet
+/desktop/bin/
+/desktop/frontend/bindings/
+/desktop/frontend/dist/
+/desktop/frontend/node_modules/
 *.exe
 node_modules/
 frontend/dist/
