@@ -2,9 +2,9 @@ version: "3"
 
 tasks:
   build:
-    desc: Build the CLI into ./bin
+    desc: Build the CLI for the current platform
     cmds:
-      - go build -o bin/fleet{{exeExt}} ./cmd/fleet
+      - go build ./cmd/fleet
   run:
     desc: Run the CLI (task run -- status)
     cmds:

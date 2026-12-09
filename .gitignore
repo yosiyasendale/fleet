@@ -1,5 +1,6 @@
 /bin/
 /dist/
+/fleet
 *.exe
 node_modules/
 frontend/dist/
