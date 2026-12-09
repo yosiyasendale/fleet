@@ -1,0 +1,11 @@
+/bin/
+/dist/
+*.exe
+node_modules/
+frontend/dist/
+internal/webui/dist/
+# real config with real server names must never be committed
+/fleet.yml
+.env
+*.pem
+id_*

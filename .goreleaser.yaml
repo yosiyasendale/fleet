@@ -1,0 +1,28 @@
+version: 2
+project_name: fleet
+
+builds:
+  - id: fleet
+    main: ./cmd/fleet
+    binary: fleet
+    env:
+      - CGO_ENABLED=0
+    goos: [linux, darwin, windows]
+    goarch: [amd64, arm64]
+    ldflags:
+      - -s -w
+      - -X github.com/yosiyasendale/fleet/internal/version.Version={{.Version}}
+      - -X github.com/yosiyasendale/fleet/internal/version.Commit={{.Commit}}
+      - -X github.com/yosiyasendale/fleet/internal/version.Date={{.Date}}
+
+archives:
+  - formats: [tar.gz]
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+
+checksum:
+  name_template: checksums.txt
+
+changelog:
+  sort: asc

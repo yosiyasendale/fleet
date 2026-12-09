@@ -1,0 +1,19 @@
+version: "3"
+
+tasks:
+  build:
+    desc: Build the CLI into ./bin
+    cmds:
+      - go build -o bin/fleet{{exeExt}} ./cmd/fleet
+  run:
+    desc: Run the CLI (task run -- status)
+    cmds:
+      - go run ./cmd/fleet {{.CLI_ARGS}}
+  test:
+    desc: Run all tests
+    cmds:
+      - go test ./...
+  lint:
+    desc: Run the linter
+    cmds:
+      - golangci-lint run

@@ -1,0 +1,5 @@
+# Example configuration. Use fake names only in this repository.
+version: 1
+hosts:
+  web-01:
+    groups: [prod]
