@@ -41,19 +41,20 @@ func TestServerServicePersistsInventory(t *testing.T) {
 func TestServerServiceRejectsInvalidAndDuplicateServers(t *testing.T) {
 	service := newServerService(filepath.Join(t.TempDir(), "servers.json"))
 	cases := []struct {
-		name string
-		host string
-		user string
-		port int
+		label string
+		name  string
+		host  string
+		user  string
+		port  int
 	}{
-		{name: "missing name", host: "example.test", user: "deploy", port: 22},
-		{name: "missing host", host: "", user: "deploy", port: 22},
-		{name: "missing user", host: "example.test", user: "", port: 22},
-		{name: "zero port", host: "example.test", user: "deploy", port: 0},
-		{name: "large port", host: "example.test", user: "deploy", port: 65536},
+		{label: "missing name", host: "example.test", user: "deploy", port: 22},
+		{label: "missing host", name: "production", user: "deploy", port: 22},
+		{label: "missing user", name: "production", host: "example.test", port: 22},
+		{label: "zero port", name: "production", host: "example.test", user: "deploy", port: 0},
+		{label: "large port", name: "production", host: "example.test", user: "deploy", port: 65536},
 	}
 	for _, test := range cases {
-		t.Run(test.name, func(t *testing.T) {
+		t.Run(test.label, func(t *testing.T) {
 			if _, err := service.AddServer(test.name, test.host, test.user, test.port); err == nil {
 				t.Fatal("AddServer() error = nil, want validation error")
 			}
@@ -76,5 +77,26 @@ func TestServerServiceReportsCorruptInventory(t *testing.T) {
 
 	if _, err := newServerService(path).ListServers(); err == nil {
 		t.Fatal("ListServers() error = nil, want parse error")
+	}
+}
+
+func TestServerServiceDeletesServer(t *testing.T) {
+	service := newServerService(filepath.Join(t.TempDir(), "servers.json"))
+	server, err := service.AddServer("production", "example.test", "deploy", 22)
+	if err != nil {
+		t.Fatalf("AddServer() error = %v", err)
+	}
+	if err := service.DeleteServer(server.ID); err != nil {
+		t.Fatalf("DeleteServer() error = %v", err)
+	}
+	servers, err := service.ListServers()
+	if err != nil {
+		t.Fatalf("ListServers() error = %v", err)
+	}
+	if len(servers) != 0 {
+		t.Fatalf("ListServers() = %+v after delete, want empty list", servers)
+	}
+	if err := service.DeleteServer(server.ID); err == nil {
+		t.Fatal("DeleteServer() error = nil for unknown server, want error")
 	}
 }

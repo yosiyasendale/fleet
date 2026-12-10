@@ -88,6 +88,27 @@ func (s *ServerService) AddServer(name, host, user string, port int) (Server, er
 	return server, nil
 }
 
+func (s *ServerService) DeleteServer(id string) error {
+	if strings.TrimSpace(id) == "" {
+		return errors.New("server ID is required")
+	}
+
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
+	servers, err := s.read()
+	if err != nil {
+		return err
+	}
+	for index, server := range servers {
+		if server.ID == id {
+			servers = append(servers[:index], servers[index+1:]...)
+			return s.write(servers)
+		}
+	}
+	return fmt.Errorf("server %q was not found", id)
+}
+
 func (s *ServerService) read() ([]Server, error) {
 	data, err := os.ReadFile(s.path)
 	if errors.Is(err, os.ErrNotExist) {

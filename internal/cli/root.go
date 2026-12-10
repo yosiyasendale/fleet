@@ -25,9 +25,10 @@ func newRoot() *cobra.Command {
 	root.AddCommand(&cobra.Command{
 		Use:   "version",
 		Short: "Print version information",
-		Run: func(cmd *cobra.Command, _ []string) {
-			fmt.Fprintf(cmd.OutOrStdout(), "fleet %s (commit %s, built %s)\n",
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			_, err := fmt.Fprintf(cmd.OutOrStdout(), "fleet %s (commit %s, built %s)\n",
 				version.Version, version.Commit, version.Date)
+			return err
 		},
 	})
 

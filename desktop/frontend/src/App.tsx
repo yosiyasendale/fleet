@@ -13,7 +13,7 @@ type Server = {
 
 type Page = 'overview' | 'servers'
 
-function Icon({ name }: { name: 'fleet' | 'grid' | 'server' | 'plus' | 'search' | 'close' | 'arrow' | 'terminal' }) {
+function Icon({ name }: { name: 'fleet' | 'grid' | 'server' | 'plus' | 'search' | 'close' | 'arrow' | 'terminal' | 'trash' }) {
   const paths: Record<typeof name, ReactNode> = {
     fleet: <><path d="M4 17.5 9.5 6l5.5 11.5" /><path d="M7 12h5" /><path d="M16 7h4v10h-4z" /></>,
     grid: <><rect x="3.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="3.5" width="7" height="7" rx="1.5" /><rect x="3.5" y="13.5" width="7" height="7" rx="1.5" /><rect x="13.5" y="13.5" width="7" height="7" rx="1.5" /></>,
@@ -23,6 +23,7 @@ function Icon({ name }: { name: 'fleet' | 'grid' | 'server' | 'plus' | 'search' 
     close: <><path d="m6 6 12 12M18 6 6 18" /></>,
     arrow: <><path d="M5 12h14M13 6l6 6-6 6" /></>,
     terminal: <><path d="m5 7 5 5-5 5M13 17h6" /></>,
+    trash: <><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3" /></>,
   }
 
   return (
@@ -47,6 +48,9 @@ function App() {
     let active = true
     ServerService.ListServers()
       .then((items) => {
+        if (items === null) {
+          throw new Error('The server service returned no inventory.')
+        }
         if (active) {
           setServers(items)
           setLoadError('')
@@ -98,6 +102,16 @@ function App() {
     }
   }
 
+  const removeServer = async (id: string) => {
+    try {
+      await ServerService.DeleteServer(id)
+      setServers((current) => current.filter((server) => server.id !== id))
+      setLoadError('')
+    } catch (error) {
+      setLoadError(error instanceof Error ? error.message : 'Could not remove this server.')
+    }
+  }
+
   return (
     <div className="app-shell">
       <aside className="sidebar">
@@ -142,6 +156,7 @@ function App() {
               servers={servers}
               loading={loading}
               onAddServer={openForm}
+              onDeleteServer={removeServer}
               onViewServers={() => setPage('servers')}
             />
           ) : (
@@ -152,6 +167,7 @@ function App() {
               search={search}
               onSearch={setSearch}
               onAddServer={openForm}
+              onDeleteServer={removeServer}
             />
           )}
         </div>
@@ -185,10 +201,11 @@ function App() {
   )
 }
 
-function Overview({ servers, loading, onAddServer, onViewServers }: {
+function Overview({ servers, loading, onAddServer, onDeleteServer, onViewServers }: {
   servers: Server[]
   loading: boolean
   onAddServer: () => void
+  onDeleteServer: (id: string) => void
   onViewServers: () => void
 }) {
   return (
@@ -224,7 +241,7 @@ function Overview({ servers, loading, onAddServer, onViewServers }: {
         {loading ? <div className="loading-state">Loading your inventory…</div> : servers.length === 0 ? (
           <EmptyState onAddServer={onAddServer} />
         ) : (
-          <ServerTable servers={servers.slice(0, 5)} />
+          <ServerTable servers={servers.slice(0, 5)} onDeleteServer={onDeleteServer} />
         )}
       </section>
 
@@ -233,13 +250,14 @@ function Overview({ servers, loading, onAddServer, onViewServers }: {
   )
 }
 
-function ServersPage({ servers, total, loading, search, onSearch, onAddServer }: {
+function ServersPage({ servers, total, loading, search, onSearch, onAddServer, onDeleteServer }: {
   servers: Server[]
   total: number
   loading: boolean
   search: string
   onSearch: (value: string) => void
   onAddServer: () => void
+  onDeleteServer: (id: string) => void
 }) {
   return (
     <>
@@ -257,7 +275,7 @@ function ServersPage({ servers, total, loading, search, onSearch, onAddServer }:
         ) : servers.length === 0 ? (
           <div className="loading-state">No servers match “{search}”.</div>
         ) : (
-          <ServerTable servers={servers} />
+          <ServerTable servers={servers} onDeleteServer={onDeleteServer} />
         )}
       </section>
     </>
@@ -275,11 +293,11 @@ function EmptyState({ onAddServer }: { onAddServer: () => void }) {
   )
 }
 
-function ServerTable({ servers }: { servers: Server[] }) {
+function ServerTable({ servers, onDeleteServer }: { servers: Server[]; onDeleteServer: (id: string) => void }) {
   return (
     <div className="table-scroll">
       <table>
-        <thead><tr><th>SERVER</th><th>HOST</th><th>SSH USER</th><th>PORT</th><th>STATUS</th></tr></thead>
+        <thead><tr><th>SERVER</th><th>HOST</th><th>SSH USER</th><th>PORT</th><th>STATUS</th><th aria-label="Actions" /></tr></thead>
         <tbody>
           {servers.map((server) => (
             <tr key={server.id}>
@@ -288,6 +306,7 @@ function ServerTable({ servers }: { servers: Server[] }) {
               <td className="mono">{server.user}</td>
               <td className="mono">{server.port}</td>
               <td><span className="status-pill"><span />Unverified</span></td>
+              <td><button className="delete-server" aria-label={`Remove ${server.name}`} onClick={() => onDeleteServer(server.id)}><Icon name="trash" /></button></td>
             </tr>
           ))}
         </tbody>
